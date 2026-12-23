@@ -37,6 +37,17 @@ def _find_examples_dir() -> Path:
 
 def _load_examples(examples_dir: Path) -> List[Dict[str, str]]:
     items: List[Dict[str, str]] = []
+    demos_dir = examples_dir.parent / "demos"
+    if demos_dir.is_dir():
+        for p in sorted(demos_dir.glob("*.sl")):
+            if p.stem.endswith("_voices"):
+                continue
+            items.append({
+                "id": f"demo_{p.stem}",
+                "label": f"★ Demo · {p.stem.replace('_', ' ').title()}",
+                "path": str(p),
+                "source": p.read_text(encoding="utf-8"),
+            })
     if examples_dir.is_dir():
         for p in sorted(examples_dir.glob("*.sl")):
             items.append({
@@ -61,10 +72,13 @@ def execute_studio_payload(payload: Dict[str, Any], examples_dir: Path) -> Dict[
         lunar_phase = None
     osc_live = bool(payload.get("osc_live", False))
 
+    demos_dir = examples_dir.parent / "demos"
+    search_paths = [p for p in (demos_dir, examples_dir) if p.is_dir()]
     rt = ShaeLunariRuntime(
         lunar_phase=lunar_phase,
         output_handler=lambda _: None,
         base_dir=examples_dir,
+        search_paths=search_paths,
         osc_dry_run=not osc_live,
         trace_breaths=True,
     )

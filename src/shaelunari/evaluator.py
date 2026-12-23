@@ -253,6 +253,7 @@ class ShaeLunariRuntime:
         real_sleep: bool = False,
         trace_breaths: bool = False,
         base_dir: Optional[Path] = None,
+        search_paths: Optional[List[Path]] = None,
         osc_host: str = DEFAULT_OSC_HOST,
         osc_port: int = DEFAULT_OSC_PORT,
         osc_dry_run: bool = False,
@@ -268,6 +269,7 @@ class ShaeLunariRuntime:
         self.trace_breaths = trace_breaths
         self.source_text: str = ""
         self.base_dir: Path = base_dir or Path.cwd()
+        self.search_paths: List[Path] = list(search_paths or [])
         self.stdlib_dir: Path = Path(__file__).resolve().parent / "stdlib"
         self.loaded_modules: Dict[Path, ModuleInstance] = {}
         self.loading_stack: List[Path] = []
@@ -489,8 +491,11 @@ class ShaeLunariRuntime:
 
     def eval_program(self, program: Program) -> Any:
         result: Any = None
-        for stmt in program.statements:
-            result = self._exec_stmt(stmt, self.global_env)
+        try:
+            for stmt in program.statements:
+                result = self._exec_stmt(stmt, self.global_env)
+        except _ReturnSignal as ret:
+            return ret.value
         return result
 
     def _emit_line(self, text: str) -> None:
@@ -654,13 +659,18 @@ class ShaeLunariRuntime:
                 self.source_text,
             )
 
-        # 2. Relative to current file's directory or cwd
+        # 2. Relative to current file's directory, search_paths, or cwd
         candidates = [
             self.base_dir / raw_path,
             self.base_dir / f"{raw_path}.sl",
+        ]
+        for sp in self.search_paths:
+            candidates.append(sp / raw_path)
+            candidates.append(sp / f"{raw_path}.sl")
+        candidates.extend([
             Path(raw_path),
             Path(f"{raw_path}.sl"),
-        ]
+        ])
         for cand in candidates:
             if cand.exists() and cand.is_file():
                 return cand.resolve()

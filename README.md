@@ -26,6 +26,9 @@ git clone https://github.com/elura172/shae-lunari.git
 cd shae-lunari
 uv sync
 
+# Run the flagship demo (The Obsidian Confessional)
+uv run sl run demos/obsidian_confessional.sl --weather
+
 # Run the example programs
 uv run shaelunari run examples/01_vow_chant.sl --weather
 uv run shaelunari run examples/07_thesul_and_osc.sl
@@ -91,7 +94,27 @@ See [CODEX.md](CODEX.md) for the complete language grammar, Ten Radicals table, 
 
 ---
 
+## Flagship Demo: *The Obsidian Confessional*
+
+[`demos/obsidian_confessional.sl`](demos/obsidian_confessional.sl) (paired with [`demos/confessional_voices.sl`](demos/confessional_voices.sl)) is a full synodic lunar-cycle program written in pure Shae'Lunari that showcases what makes the language distinct:
+
+- **Multi-scroll propagation (`Shae'Thesul`)** across `std/harmonics`, `std/lunar`, `std/alchemy`, and local `confessional_voices`
+- **Linear Ash vs. Persistent Silk (`Kael'Lucien` + `Miru'Thesyn`)** — four single-use confessions arrive as linear embers; Séraphine preserves luminous vows in silk before burning, Lucien burns heavy burdens on first read, and `Kael'Raezu` / `Vor'Cineris` proves `Kael'Cineris` prevents double-reading burned ash
+- **Prophetic Lazy Thunk (`Shae'Illun`)** — a dawn blessing seeded at New Moon stays dormant until observed at Last Quarter after `distill_ash()` raises `elsu` starlight
+- **Autonomous Lunar Weather & Transmutation** — Séraphine awakens `Devotion` under the Full Moon while Lucien triggers `hardening-to-ash` across sustained First Quarter fire
+- **Triple Artifact Output** — emits the full chronicle, synthesizes a 6/6 consonant Om'Mir Golden Chord `.wav` + SuperCollider OSC stream, and inscribes paired Selu'Shae SVG plates
+
+```bash
+uv run sl run demos/obsidian_confessional.sl --weather
+```
+
+---
+
 ## Live Selu'Shae Inscriptions (Compiled Directly from `.sl` Source)
+
+### The Obsidian Confessional — Silk-Hand Vertical Veil (`demos/obsidian_confessional.sl`)
+
+![The Obsidian Confessional — Silk-Hand Vertical Veil](plates/confessional_silk_veil.svg)
 
 ### Silk-Hand — Vertical Veil (`examples/04_lunar_presences.sl`)
 

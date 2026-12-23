@@ -6,14 +6,28 @@ from shaelunari.cli import main as cli_main
 from shaelunari.evaluator import ShaeLunariRuntime
 
 EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
+DEMOS_DIR = Path(__file__).resolve().parent.parent / "demos"
 
 
 @pytest.mark.parametrize("script_path", sorted(EXAMPLES_DIR.glob("*.sl")))
 def test_all_example_programs_run_cleanly(script_path: Path):
     src = script_path.read_text(encoding="utf-8")
-    rt = ShaeLunariRuntime(output_handler=lambda _: None)
+    rt = ShaeLunariRuntime(output_handler=lambda _: None, base_dir=script_path.parent, osc_dry_run=True)
     rt.run(src, source_name=str(script_path))
     assert len(rt.emitted) > 0
+
+
+def test_flagship_obsidian_confessional_demo():
+    demo_path = DEMOS_DIR / "obsidian_confessional.sl"
+    src = demo_path.read_text(encoding="utf-8")
+    rt = ShaeLunariRuntime(output_handler=lambda _: None, base_dir=DEMOS_DIR, osc_dry_run=True)
+    rt.run(src, source_name=str(demo_path))
+    joined = "\n".join(rt.emitted)
+    assert "THE OBSIDIAN CONFESSIONAL" in joined
+    assert "Linear Ash Verified" in joined
+    assert "hardening-to-ash" in joined
+    assert "Dawn Seal: 2 kept in silk, 3 transmuted in ash" in joined
+    assert len(rt.osc.events) >= 7
 
 
 def test_cli_subcommands(tmp_path, capsys):
